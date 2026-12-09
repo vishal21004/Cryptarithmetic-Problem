@@ -1,141 +1,114 @@
-# ExpNo 8: Solve Cryptarithmetic Problem, a CSP (Constraint Satisfaction Problem) Using Python
+<h1>ExpNo 8 : Solve Cryptarithmetic Problem,a CSP(Constraint Satisfaction Problem) using Python</h1> 
+<H3>Aim:</H3>
+<p>
+    To solve Cryptarithmetic Problem,a CSP(Constraint Satisfaction Problem) using Python
+</p>
+<h3>Procedure:</h3>
+Input and Output
+<br>Input:
+This algorithm will take three words.
+<br> B A S E<br>
+    B A L L<br>
+           ----------<br>
+           G A M E S<br>
 
-## Aim
-To solve a Cryptarithmetic Problem, a Constraint Satisfaction Problem (CSP), using Python.
+Output:
+It will show which letter holds which number from 0 – 9.
+For this case it is like this.
 
-## Procedure
+              B A S E                         2 4 6 1
+              B A L L                         2 4 5 5
+             ---------                       ---------
+            G A M E S                       0 4 9 1 6
+Algorithm
+For this problem, we will define a node, which contains a letter and its corresponding values.<br>
 
-### Input and Output
+isValid(nodeList, count, word1, word2, word3)<br>
 
-**Input:**
+Input − A list of nodes, the number of elements in the node list and three words.<br>
 
-The algorithm takes three words as input, representing an addition problem.
+Output − True if the sum of the value for word1 and word2 is same as word3 value.<br>
 
-```text
-  B A S E
-+ B A L L
----------
-G A M E S
-```
+Begin<br>
+   m := 1<br>
+   for each letter i from right to left of word1, do<br>
+      ch := word1[i]<br>
+      for all elements j in the nodeList, do<br>
+         if nodeList[j].letter = ch, then<br>
+            break<br>
+      done<br>
+      val1 := val1 + (m * nodeList[j].value)<br>
+      m := m * 10<br>
+   done<br>
 
-**Output:**
+   m := 1<br>
+   for each letter i from right to left of word2, do<br>
+      ch := word2[i]<br>
+      for all elements j in the nodeList, do<br>
+         if nodeList[j].letter = ch, then<br>
+            break<br>
+      done<br>
 
-It displays the digit assigned to each letter (0–9).
+      val2 := val2 + (m * nodeList[j].value)
+      m := m * 10
+   done<br>
 
-For this example:
+   m := 1<br>
+   for each letter i from right to left of word3, do<br>
+      ch := word3[i]<br>
+      for all elements j in the nodeList, do<br>
+         if nodeList[j].letter = ch, then<br>
+            break<br>
+      done<br>
 
-```text
-  B A S E                    2 4 6 1
-+ B A L L                  + 2 4 5 5
----------                  ---------
-G A M E S                    0 4 9 1 6
-```
+      val3 := val3 + (m * nodeList[j].value)
+      m := m * 10
+   done<br>
 
-## Algorithm
+   if val3 = (val1 + val2), then<br>
+      return true<br>
+   return false<br>
+End<br>
+<hr>
+<h2>Sample Input and Output:</h2>
+SEND = 9567<br>
+MORE = 1085<br>
+<hr>
+MONEY = 10652<br>
+<hr>
 
-For this problem, we define a mapping that stores each letter and its corresponding digit.
-
-**isValid(nodeList, count, word1, word2, word3)**
-
-**Input:** A list of letter-digit assignments, the number of unique letters, and three words.
-
-**Output:** True if the numerical value of word1 plus word2 equals the numerical value of word3.
-
-**Begin**
-
-1. Initialize `val1`, `val2`, and `val3` to zero.
-2. Set `m = 1`.
-3. For each letter from right to left in `word1`:
-   - Find its corresponding digit in the node list.
-   - Add the digit multiplied by `m` to `val1`.
-   - Multiply `m` by 10.
-4. Repeat the same process for `word2` to calculate `val2`.
-5. Repeat the same process for `word3` to calculate `val3`.
-6. Check whether `val1 + val2 = val3`.
-7. If the condition is true, return True.
-8. Otherwise, return False.
-
-**End**
-
-## Python Program
+### Program
 
 ```python
 from itertools import permutations
+def solve_cryptarithmetic():
+    for perm in permutations(range(10), 8):
+        S, E, N, D, M, O, R, Y = perm
+        if S == 0 or M == 0:
+            continue
 
-word1 = input("Enter the first word: ").strip().upper()
-word2 = input("Enter the second word: ").strip().upper()
-word3 = input("Enter the result word: ").strip().upper()
+        SEND = 1000 * S + 100 * E + 10 * N + D
+        MORE = 1000 * M + 100 * O + 10 * R + E
+        MONEY = 10000 * M + 1000 * O + 100 * N + 10 * E + Y
 
-if not all(word.isalpha() for word in [word1, word2, word3]):
-    print("Please enter valid words containing only letters.")
+        if SEND + MORE == MONEY:
+            return SEND, MORE, MONEY
 
+    return None
+solution = solve_cryptarithmetic()
+
+if solution:
+    SEND, MORE, MONEY = solution
+    print(f'SEND = {SEND}')
+    print(f'MORE = {MORE}')
+    print(f'MONEY = {MONEY}')
 else:
-    letters = sorted(set(word1 + word2 + word3))
-    leading_letters = {word1[0], word2[0], word3[0]}
-
-    if len(letters) > 10:
-        print("No solution possible: More than 10 unique letters.")
-
-    else:
-        found = False
-
-        for digits in permutations(range(10), len(letters)):
-            mapping = dict(zip(letters, digits))
-
-            if any(mapping[ch] == 0 for ch in leading_letters):
-                continue
-
-            val1 = int(''.join(str(mapping[ch]) for ch in word1))
-            val2 = int(''.join(str(mapping[ch]) for ch in word2))
-            val3 = int(''.join(str(mapping[ch]) for ch in word3))
-
-            if val1 + val2 == val3:
-                print("\nSolution Found:")
-                for ch in letters:
-                    print(ch, "=", mapping[ch])
-
-                print("\n", val1, "+", val2, "=", val3)
-                found = True
-                break
-
-        if not found:
-            print("No solution exists.")
+    print("No solution found.")
 ```
+### Output
 
-## Sample Input and Output
+<img width="201" height="91" alt="image" src="https://github.com/user-attachments/assets/c3242637-60d4-4198-9b9a-65f10be06f92" />
 
-**Input:**
+<h2>Result:</h2>
 
-```text
-Enter the first word: SEND
-Enter the second word: MORE
-Enter the result word: MONEY
-```
-
-**Output:**
-
-```text
-Solution Found:
-D = 7
-E = 5
-M = 1
-N = 6
-O = 0
-R = 8
-S = 9
-Y = 2
-
- 9567 + 1085 = 10652
-```
-
-## Your Input
-
-![alt text](<Screenshot 2026-12-03 110959.png>)
-
-## Your Output
-
-![alt text](<Screenshot 2026-12-03 111015.png>)
-
-## Result
-
-Thus, a Cryptarithmetic Problem was solved successfully using Python.
+<p> Thus a Cryptarithmetic Problem was solved using Python successfully</p>
